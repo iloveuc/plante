@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>Basic Scene with Environment - A-Frame</title>
+  <meta name="description" content="Basic Scene with Environment - A-Frame">
+  <script src="https://aframe.io/releases/0.9.0/aframe.min.js"></script>
+  <script src="https://unpkg.com/aframe-environment-component@1.1.0/dist/aframe-environment-component.min.js"></script>
+  <!--
+  <script src="./mapping.js" type="text/javascript"></script>
+  -->
+</head>
+
+<body>
+	
+  <!-- See more environment options: https://github.com/feiss/aframe-environment-component#parameters -->
+  <button style="z-index: 12;position: absolute;top: 10px;left: 10px;" id="btn-reset">Reset
+    Simulation</button>
+  <div style="z-index: 12;position: absolute;top: 40px;left: 10px;">
+    <span>Taille X: </span> 
+    <input id="taille-x" type="text" value="4" style="width: 20px;"/>
+    <span>Y: </span>
+    <input id="taille-y" type="text" value="4" style="width: 20px;"/>
+  </div>
+
+  <script>
+    // define a custom component
+    AFRAME.registerComponent("foo", {
+      init: function () {
+        // grab the camera
+        var player = document.querySelector("a-camera")
+        // create a direction vector
+        var direction = new THREE.Vector3();
+
+        window.addEventListener("keydown", (e) => {
+          console.log(e.code);
+          if (e.code === "KeyR") {
+            // get the cameras world direction
+            this.el.sceneEl.camera.getWorldDirection(direction);
+            // multiply the direction by a "speed" factor
+            direction.multiplyScalar(0.1)
+            // get the current position
+            var pos = player.getAttribute("position")
+            // add the direction vector
+            pos.add(direction)
+            // set the new position
+            player.setAttribute("position", pos);
+            // !!! NOTE - it would be more efficient to do the
+            // position change on the players THREE.Object:
+            // `player.object3D.position.add(direction)`
+            // but it would break "getAttribute("position")
+          }
+        })
+      }
+    })
+  </script>
+
+  <a-scene environment="preset: forest">
+    <a-assets>
+      <img id="distributeurTexture" src="/texture/distributeur.jpg" crossorigin="anonymous">
+      <img id="boxTexture" src="https://i.imgur.com/mYmmbrp.jpg" crossorigin="anonymous">
+    </a-assets>
+
+    <a-plane id="map-carre-1" color="#a1843a" height="1" width="1" rotation="-90 0 0" position="0 0.1 0" scale="0 0 0">
+    </a-plane>
+    <a-plane id="map-carre-2" color="#6beb34" height="1" width="1" rotation="-90 0 0" position="0 0.1 0" scale="0 0 0">
+    </a-plane>
+
+    <a-entity id="plant" scale="0 0 0">
+      <a-box position="0 0.6 0" scale="0.4 1 0.4" color="#73551e"></a-box>
+      <a-sphere position="0 1.2 0" scale="0.7 0.7 0.7" color="#39bf45"></a-sphere>
+    </a-entity>
+    <a-sphere id="obstacle-sphere" position="0 0 0" scale="0 0 0" color="#b6b9ba"></a-sphere>
+    <!--
+    <a-box id="distributeur" look-at="[camera]" position="0 2 -5" rotation="0 0 0" scale="2 2 2"
+      src="#distributeurTexture">
+      <a-animation attribute="position" direction="alternate" dur="2000" repeat="indefinite" to="0 2.2 -5">
+      </a-animation>
+      <a-animation attribute="rotation" begin="click" dur="2000" to="360 0 0"></a-animation>
+      <a-animation attribute="scale" begin="mouseenter" dur="300" to="2.3 2.3 2.3"></a-animation>
+      <a-animation attribute="scale" begin="mouseleave" dur="300" to="2 2 2"></a-animation>
+    </a-box>
+
+    <a-box id="obstacle-box" class="obstacle" position="-5 2 5" rotation="0 0 0" scale="2 2 2" src="#boxTexture">
+    </a-box><img crossorigin="anonymous">
+    <a-box class="obstacle" position="-5 2 -5" rotation="0 0 0" scale="2 2 2" src="#boxTexture">
+    </a-box>
+    <a-box class="obstacle" position="-10 10 -10" rotation="0 0 0" scale="2 2 2" src="#boxTexture">
+    </a-box>
+    <a-box class="obstacle" id="test" position="0 2 -2" rotation="0 0 0" scale="2 2 2" src="#boxTexture">
+      <a-animation attribute="position" id="atest" dur="1000" from="0 2 -2" to="0 -2 2" easing="linear"
+        repeat="indefinite">
+      </a-animation>
+    </a-box>
+-->
+    <a-box position="-1 0.5 -3" rotation="0 45 0" foo color="#4CC3D9"></a-box>
+    <a-entity rotation="45 0 0" position="-44.277 50 -80.933">
+      <a-sphere rotation="0 0 0" radius="30" src="#earth" roughness="0.6">
+
+        <a-animation attribute="rotation" easing="linear" dur="1000" to="0 360 0" repeat="indefinite">
+
+        </a-animation>
+      </a-sphere>
+
+    </a-entity>
+
+
+    <!--<a-text font="kelsonsans" value="Distributeur" width="6" position="1 0.2 -4.5"
+        rotation="0 90 0" text=""></a-text>-->
+    <a-camera id="cam" position="5 5 5" rotation="30 0 0">
+      <a-cursor color="#FAFAFA"></a-cursor>
+    </a-camera>
+    <!--
+    <a-entity>
+      <a-entity id="textDistributeur" position="0 0.2 -4" scale="1.5 1.5 1.5">
+        <a-text font="kelsonsans" value="Distributeur" width="6" text="Distributeur">
+
+        </a-text>
+      </a-entity>
+      <a-entity geometry="primitive: plane; height: 0.2; width: 0.2" position="0 0 -1"
+        material="color: gray; opacity: 0.5"></a-entity>
+    </a-entity>
+
+     -->
+  </a-scene>
+
+  <!-- bouger caméra -->
+  <script type="text/javascript">
+
+
+
+
+    /*AFRAME.registerComponent('autowalk-controls', {
+      isVelocityActive: function () {
+        return true;
+      },
+      getVelocityDelta: function () {
+        return new THREE.Vector3(0, 0, -1);
+      }
+    });*/
+
+    /*
+    let dpl;
+    function Update() {
+      let elem = document.getElementById("atest");
+      let st = [new THREE.Vector3(-1, 2, -0), new THREE.Vector3(-3, 8, -5), new THREE.Vector3(-2, 6, -5), new THREE.Vector3(-5, 3, -9), new THREE.Vector3(-4, 3, -5), new THREE.Vector3(-7, 6, -4), new THREE.Vector3(-3, 3, -3), new THREE.Vector3(-5, 2, -5)];
+      let t = 0;
+      let d = function () {
+        if (t < st.length) {
+          elem.object3D.to.set(st[t].x, st[t].y, st[t].z);
+          console.log(document.getElementById("atest").to);
+          t++;
+        }
+      }
+      setInterval(d, 10000);
+    }
+    document.onclick = Update();
+
+    */
+    /*
+  let camera = document.querySelector('a-camera').object3D;
+  let scene = document.querySelector('a-scene').object3D;
+  console.log(camera);
+ 
+    setInterval(function () {
+      document.getElementById("textDistributeur").object3D.lookAt(camera.position);
+    }, 100);
+  
+    let obstacle = document.getElementById("obstacle-box").object3D;
+    let obstacle_pos = [new THREE.Vector3(0, 1, 1), new THREE.Vector3(1, 2, 1), new THREE.Vector3(2, 3, 1), new THREE.Vector3(3, 4, 1)];
+  
+    setTimeout(function () {
+      for (let i = 0; i < obstacle_pos.length; i++) {
+        var obstacle_prefab = obstacle.clone();
+        obstacle_prefab.position.set(obstacle_pos[i].x, obstacle_pos[i].y, obstacle_pos[i].z);
+        //scene.add(obstacle_prefab);
+      }
+      camera.lookAt(0, 0, 0);
+    }, 5000);
+  
+  
+  //[x,y,objet]
+  let obsta = 0;
+  let àtondre = 1;
+  let tondu = 2;
+  let sequence0 = [[0, 0, 0, "up", 0], [0, 1, 0, "right", 1], [0, 1, 1, "couper", 1]];
+  let sequence1 = [[1, 0, 0, "up", 0], [1, 1, 0, "right", 1], [1, 1, 1, "plante", 1]];
+
+  
+*/
+
+    //["id robot",x,y,action,direction camera]
+    //console.log(document.getElementById("textDistributeur"));
+    //window.onload = move();
+
+  </script>
+  <script src="code/variable.js"></script>
+  <script src="code/read_file.js"></script>
+  <script src="code/map.js"></script>
+  <script src="code/event_listener.js"></script>
+
+</body>
+
+</html>
+<!DOCTYPE html>
